@@ -1,0 +1,7 @@
+.env
+data/cache/
+data/backtests/
+data/imports/
+__pycache__/
+*.pyc
+.claude/

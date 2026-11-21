@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Research Dashboard</strong>
+      <span class="muted">stocks &amp; Solana memecoins · read-only</span>
+    </div>
+    <div class="mode" role="group" aria-label="Data mode">
+      <button id="mode-live" class="seg active" type="button">Live data</button>
+      <button id="mode-sample" class="seg" type="button">Sample data</button>
+    </div>
+  </header>
+  <div id="sample-banner" class="banner sample" hidden>
+    SAMPLE MODE: every number on screen is synthetic demo data (DEMO* symbols), not market data.
+  </div>
+  <div class="banner info">Research tool only. It places no trades, makes no recommendations and promises no returns. Scores are transparent heuristics; check the linked sources.</div>
+  <div id="global-warnings"></div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="stocks" role="tab">Stocks</button>
+    <button class="tab" data-tab="memecoins" role="tab">Memecoins</button>
+    <button class="tab" data-tab="backtests" role="tab">Backtests</button>
+    <button class="tab" data-tab="sources" role="tab">Sources &amp; setup</button>
+  </nav>
+
+  <main>
+    <section id="tab-stocks" class="tabpanel">
+      <details class="card" id="macro-card" open>
+        <summary><h2>Macro context</h2> <span class="muted">FRED · context only, not scored</span></summary>
+        <div id="macro"></div>
+      </details>
+      <div class="card">
+        <h2>Stock screen</h2>
+        <p class="muted">US-listed common stocks. Enter tickers (comma separated) or use the watchlist from <code>.env</code>. A first run downloads SEC filings, about 2–4 seconds per ticker.</p>
+        <div class="row">
+          <textarea id="tickers" rows="2" spellcheck="false" aria-label="Tickers"></textarea>
+          <button id="run-screen" class="primary" type="button">Run screen</button>
+        </div>
+        <div id="screen-progress"></div>
+        <div class="row space">
+          <div class="seggroup" role="group" aria-label="Horizon" id="horizon-seg">
+            <button class="seg active" data-h="short" type="button">Short &lt; 3m</button>
+            <button class="seg" data-h="medium" type="button">Medium 3–12m</button>
+            <button class="seg" data-h="long" type="button">Long 1–5y</button>
+          </div>
+          <div class="row">
+            <input id="single-ticker" placeholder="Analyze one ticker…" aria-label="Single ticker" size="16">
+            <button id="analyze-one" type="button">Analyze</button>
+          </div>
+        </div>
+        <div id="screen-table"><p class="empty">No screen yet. Run the screen or analyze a single ticker.</p></div>
+      </div>
+      <div id="stock-detail"></div>
+    </section>
+
+    <section id="tab-memecoins" class="tabpanel" hidden>
+      <div class="card">
+        <h2>Solana memecoin discovery</h2>
+        <p class="muted">Candidates are what GeckoTerminal (trending) and DexScreener (new profiles, <b>paid</b> boosts) surface right now. Preliminary scores lack contract and holder data until you open a token.</p>
+        <div class="row space">
+          <button id="run-discover" class="primary" type="button">Discover</button>
+          <div class="row">
+            <input id="mint" placeholder="Solana mint address…" aria-label="Mint address" size="46" spellcheck="false">
+            <button id="analyze-mint" type="button">Analyze token</button>
+          </div>
+        </div>
+        <div id="discover-table"><p class="empty">Nothing loaded yet.</p></div>
+      </div>
+      <div id="meme-detail"></div>
+    </section>
+
+    <section id="tab-backtests" class="tabpanel" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Stock backtest</h2>
+          <p class="muted">Tests the dashboard's own horizon score with point-in-time data, next-open entries, costs and liquidity limits, then compares it with SPY buy-and-hold, an equal-weight universe and 12-1 momentum.</p>
+          <label>Horizon <select id="bt-horizon"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
+          <label class="check"><input type="checkbox" id="bt-fund"> Include point-in-time SEC fundamentals (slower)</label>
+          <label>Universe tickers (blank = watchlist; tickers with a CSV in data/imports/prices use that file)<textarea id="bt-tickers" rows="2" spellcheck="false"></textarea></label>
+          <button id="run-bt-stocks" class="primary" type="button">Run stock backtest</button>
+        </div>
+        <div class="card">
+          <h2>Memecoin backtest</h2>
+          <p class="muted">Price/volume breakout rule on daily GeckoTerminal bars (free tier: last 180 days). Exits need enough volume; tokens that stop trading count as total losses.</p>
+          <label>Universe <select id="bt-meme-universe"><option value="discovery">Current discovery lists (survivorship-biased)</option><option value="csv">data/imports/memecoin_universe.csv</option></select></label>
+          <button id="run-bt-meme" class="primary" type="button">Run memecoin backtest</button>
+        </div>
+      </div>
+      <div id="bt-progress"></div>
+      <div id="bt-result"></div>
+      <div class="card"><h2>Saved runs &amp; test-period log</h2><div id="bt-history"><p class="empty">Loading…</p></div></div>
+    </section>
+
+    <section id="tab-sources" class="tabpanel" hidden>
+      <div class="card"><h2>Provider status</h2><div id="status"></div></div>
+      <div class="card">
+        <h2>Import prices (CSV)</h2>
+        <p class="muted">For delisted stocks or licensed data. Columns: <code>date,open,high,low,close,adj_close,volume</code> (at least date and close). Saved to <code>data/imports/prices/&lt;TICKER&gt;.csv</code> and labeled “import”.</p>
+        <div class="row"><input id="imp-symbol" placeholder="Ticker" size="10"><input type="file" id="imp-file" accept=".csv,text/csv"><button id="imp-go" type="button">Import</button></div>
+        <div id="imp-result"></div>
+      </div>
+      <div class="card">
+        <h2>What each source provides</h2>
+        <div id="provider-matrix"></div>
+        <p class="muted">Full details, rate limits and gaps: <code>docs/DATA_PROVIDERS.md</code>. Scoring rules: <code>docs/METHODOLOGY.md</code>.</p>
+      </div>
+    </section>
+  </main>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
