@@ -35,6 +35,10 @@ HOST_INTERVALS = {
     "api.rugcheck.xyz": 0.6,
     "api.tiingo.com": 0.5,
     "api.x.com": 1.0,
+    "news.google.com": 1.0,
+    "www.cnbc.com": 0.5,
+    "feeds.content.dowjones.io": 0.5,
+    "www.investing.com": 0.5,
 }
 
 

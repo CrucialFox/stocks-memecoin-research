@@ -2,6 +2,7 @@
 data/cache/
 data/backtests/
 data/imports/
+data/news/
 __pycache__/
 *.pyc
 .claude/

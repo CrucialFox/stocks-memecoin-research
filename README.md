@@ -32,6 +32,26 @@ python -m app.cli backtest-memecoins --universe csv
 python -m app.cli snapshot-memecoins <mint1>,<mint2>     # schedule to build point-in-time token history
 ```
 
+## Daily economic news on Telegram
+`python -m app.newsbot` collects the last 24 hours of economic headlines from free RSS feeds:
+Google News (Economy, Business and an economy search), CNBC, MarketWatch and Investing.com. It
+groups headlines into stories, ranks them by how many outlets covered each story (plus Google News
+story order), and sends the top 10 to you on Telegram. It reports headlines only: nothing is
+fact-checked and nothing is advice.
+
+1. In Telegram, message **@BotFather**, send `/newbot` and follow the prompts. Copy the token.
+2. Put `TELEGRAM_BOT_TOKEN=<token>` in `.env`. Never commit it.
+3. Open your new bot in Telegram and press **Start**, then run `python -m app.newsbot setup`. This
+   saves your chat id to `.env` and sends a test message.
+4. Try it: `python -m app.newsbot preview` prints the digest; `python -m app.newsbot send` sends it.
+5. Schedule it with either option:
+   - **GitHub Actions** (works with your computer off): add the secrets with
+     `gh secret set TELEGRAM_BOT_TOKEN` and `gh secret set TELEGRAM_CHAT_ID`.
+     `.github/workflows/news-digest.yml` runs daily at 00:00 UTC (08:00 Singapore).
+   - **Windows Task Scheduler** (needs your computer on): `scripts\schedule_news_windows.ps1 -Time 08:00`.
+
+Each digest is also saved as JSON in `data/news/` (git-ignored), with every article and source status.
+
 ## What it does
 **Stocks.** For each ticker: technicals (SMA50/200, RSI, MACD, ATR, volume, volatility, relative
 strength vs SPY and the sector ETF), point-in-time SEC XBRL fundamentals (TTM revenue and earnings

@@ -107,3 +107,22 @@ The app starts and is useful with **no keys at all**. Paid sources are optional 
 - Without it, import posts as CSV with columns
   `post_url,text,publisher,publisher_followers,publisher_created_at,published_at,likes,reposts,replies,views,measured_at,snapshot_source`
   into `data/imports/social/<mint>.csv`, or upload them on the token page.
+
+## Economic news digest (`app/providers/news_rss.py`, `python -m app.newsbot`)
+A freshness probe on 2026-11-23 at 15:18 UTC measured the age of each feed's newest item. All of these
+feeds are free and need no key.
+
+| Feed | Newest item | Items in last 24h | Used | Notes |
+|---|---|---|---|---|
+| CNBC Top News RSS | <1 min | 21 | yes | General news; filtered to economic headlines |
+| MarketWatch Top Stories RSS | 3 min | 10 | yes | Dow Jones public feed |
+| Google News RSS (Economy, Business topics; search) | 11 min | 150+ from ~100 outlets | yes | Topic items list up to 5 outlets per story (Google's clustering). **Undocumented**; may change without notice |
+| Investing.com Economy RSS | 16 min | 10 | yes | May block cloud IP ranges (untested from GitHub Actions) |
+| CNBC Economy RSS | 48 h | 0 | no | Too slow |
+| Federal Reserve, BEA, BLS RSS | 66–74 h | 0 | no | Primary sources, but they only post on release days |
+| GDELT DOC API | – | – | no | HTTP 429 |
+| Yahoo Finance RSS | – | – | no | HTTP 404 |
+
+Gaps: headlines only (no article text, so no fact-checking); outlet counts are capped by Google's
+five-article clusters plus whatever the other feeds add; story grouping uses word overlap and can
+split or merge stories; paywalled outlets appear but may not be readable.

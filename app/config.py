@@ -50,7 +50,11 @@ class Settings:
     cache_dir: Path = ROOT / "data" / "cache"
     imports_dir: Path = ROOT / "data" / "imports"
     runs_dir: Path = ROOT / "data" / "backtests"
+    news_dir: Path = ROOT / "data" / "news"
     offline: bool = False                   # never touch the network (cached/sample/import only)
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    news_tz: str = ""                       # e.g. "+08:00"; empty = this computer's local time
 
     def key_status(self) -> dict:
         """Which optional credentials are configured. Booleans only; never echo secrets."""
@@ -58,6 +62,8 @@ class Settings:
             "SEC_USER_AGENT": bool(self.sec_user_agent),
             "TIINGO_API_KEY": bool(self.tiingo_api_key),
             "X_BEARER_TOKEN": bool(self.x_bearer_token),
+            "TELEGRAM_BOT_TOKEN": bool(self.telegram_bot_token),
+            "TELEGRAM_CHAT_ID": bool(self.telegram_chat_id),
             "SOLANA_RPC_URL_custom": self.solana_rpc_url != "https://api.mainnet-beta.solana.com",
         }
 
@@ -76,9 +82,12 @@ def load_settings(env_file: Path | None = None) -> Settings:
         enable_gdelt=_flag("ENABLE_GDELT", True),
         watchlist=[t.strip().upper() for t in wl.split(",") if t.strip()],
         offline=_flag("OFFLINE", False),
+        telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
+        telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID", "").strip(),
+        news_tz=os.environ.get("NEWS_TZ", "").strip(),
     )
     if os.environ.get("CACHE_DIR"):
         s.cache_dir = Path(os.environ["CACHE_DIR"])
-    for d in (s.cache_dir, s.imports_dir, s.runs_dir, s.imports_dir / "prices"):
+    for d in (s.cache_dir, s.imports_dir, s.runs_dir, s.news_dir, s.imports_dir / "prices"):
         d.mkdir(parents=True, exist_ok=True)
     return s
