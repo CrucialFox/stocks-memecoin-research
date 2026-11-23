@@ -13,6 +13,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -98,13 +99,17 @@ def cmd_setup(settings: Settings, wait: int) -> int:
     if not settings.telegram_bot_token:
         print("Put TELEGRAM_BOT_TOKEN=<token from @BotFather> in .env first.", file=sys.stderr)
         return 2
-    bot = Telegram(settings.telegram_bot_token, timeout=wait + 15)
+    bot = Telegram(settings.telegram_bot_token, timeout=45)
     me = bot.get_me()
     print(f"Bot: @{me.get('username')}  ({me.get('first_name')})")
     chats = private_chats(bot.get_updates())
     if not chats:
         print(f"Open https://t.me/{me.get('username')} , press Start (or send any message). Waiting up to {wait}s...")
-        chats = private_chats(bot.get_updates(wait_seconds=wait))
+        deadline = time.monotonic() + wait
+        while not chats and time.monotonic() < deadline:
+            # Telegram ends each long poll after at most ~50 s, so poll repeatedly until the deadline.
+            step = int(max(1, min(25, deadline - time.monotonic())))
+            chats = private_chats(bot.get_updates(wait_seconds=step))
     if not chats:
         print("No message received. Press Start in your bot, then run setup again.", file=sys.stderr)
         return 1
