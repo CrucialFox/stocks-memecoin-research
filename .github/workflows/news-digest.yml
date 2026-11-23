@@ -7,7 +7,7 @@ name: Daily economic news
 
 on:
   schedule:
-    - cron: "0 0 * * *"     # 00:00 UTC = 08:00 in Singapore (UTC+8)
+    - cron: "0 23 * * *"     # 00:00 UTC = 08:00 in Singapore (UTC+8)
   workflow_dispatch: {}      # "Run workflow" button for a manual send
 
 permissions:
