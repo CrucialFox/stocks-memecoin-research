@@ -4,6 +4,8 @@ A personal, **read-only** research dashboard that screens US-listed stocks and S
 transparent scores, shows where every number came from, and backtests its own scoring with explicit
 anti-bias safeguards. **It never places trades, makes no recommendations and promises no returns.**
 
+It also has an automated bot that will fetch the top 10 financial news and sends it to your telegram at a scheduled time.
+
 ## Run it
 Requirements: Python 3.11+ (developed on 3.14). There are **no packages to install**.
 
